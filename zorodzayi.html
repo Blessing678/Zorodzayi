@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZORODZAYI - App</title>
+<style>
+body{font-family:Arial;background:#f0f2f5;margin:0}
+.top{background:#111;color:white;padding:16px;text-align:center}
+.top img{width:70px;height:70px;border-radius:50%;object-fit:cover;background:white;display:block;margin:0 auto 8px}
+.card{background:white;margin:12px;padding:16px;border-radius:14px;box-shadow:0 2px 8px #0002}
+input,select{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #ccc;font-size:16px;box-sizing:border-box}
+button{width:100%;padding:13px;border:0;border-radius:10px;background:#111;color:white;font-size:16px;font-weight:bold;margin-top:6px}
+button.green{background:#0a7} button.blue{background:#0a5cdd} button.grey{background:#eee;color:#111}
+.row{display:flex;gap:10px} .row>div{flex:1;background:#f7f7f7;padding:12px;border-radius:10px;text-align:center}
+.big{font-size:24px;font-weight:bold} .green{color:green}
+.nav{display:flex;gap:6px;padding:10px} .nav button{font-size:14px}
+.hidden{display:none} .small{font-size:13px;color:#666}
+</style></head>
+<body>
+<div class="top">
+<img id="logoImg" src="" style="display:none">
+<input type="file" id="logoInput" accept="image/*" style="display:none" onchange="setLogo(event)">
+<div id="logoBtn" onclick="document.getElementById('logoInput').click()" style="border:2px dashed #888;border-radius:50%;width:70px;height:70px;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer">+ LOGO<br>Business</div>
+<h2 style="margin:8px 0 0">ZORODZAYI</h2>
+<div class="small" style="color:#ccc" id="bizNameTop">Smart Business Platform</div>
+</div>
+<div id="loginPage"><div class="card"><h3>Login / Sign Up - Choose Your Country Money</h3>
+<input id="uName" placeholder="Your Name e.g. Blessing">
+<input id="uBiz" placeholder="Business Name e.g. Blessing Spaza">
+<input id="uPhone" placeholder="Phone">
+<label class="small">Choose Your Currency / Money:</label>
+<select id="uCurr">
+<option value="R">🇿🇦 South Africa - Rand (R)</option>
+<option value="$">🇿🇼 Zimbabwe / 🇺🇸 USA - Dollar ($)</option>
+<option value="£">🇬🇧 UK - Pound (£)</option>
+<option value="€">🇪🇺 Europe - Euro (€)</option>
+<option value="K">🇿🇲 Zambia - Kwacha (K)</option>
+<option value="P">🇧🇼 Botswana - Pula (P)</option>
+<option value="M">🇲🇿 Mozambique - Metical (M)</option>
+</select>
+<select id="uRole"><option value="shop">I am Shop / Construction - Shop Door</option><option value="owner">I am Owner - Owner Door</option></select>
+<input id="uPass" type="password" placeholder="Password">
+<button class="green" onclick="enterApp()">ENTER →</button>
+</div></div>
+<div id="appPage" class="hidden">
+<div class="nav"><button onclick="showTab('dash')">Dashboard</button><button onclick="showTab('qty')">Quantity</button><button onclick="showTab('cust')">Customer</button><button class="grey" onclick="logout()">Logout</button></div>
+<div class="card" style="margin:0 12px"><label class="small">Change Currency Anytime:</label><select id="currChange" onchange="changeCurr(this.value)"><option value="R">Rand (R)</option><option value="$">Dollar ($)</option><option value="£">Pound (£)</option><option value="€">Euro (€)</option><option value="K">Kwacha (K)</option><option value="P">Pula (P)</option><option value="M">Metical (M)</option></select></div>
+<div id="tab-dash"><div class="card"><h3 id="welcomeBiz">Welcome</h3>
+<div class="row"><div>Money Today<br><b class="big" id="mToday">0</b></div><div>Profit Today<br><b class="big green" id="pToday">0</b></div></div>
+<div class="row" style="margin-top:10px"><div>Things Sold<br><b class="big" id="soldToday">0</b></div><div>Customers<br><b class="big" id="custCount">0</b></div></div>
+<div id="ownerBox" class="hidden" style="background:#fff8d6;padding:10px;border-radius:10px;margin-top:10px"><b>👑 OWNER DASHBOARD - Tafadzwa Only</b><br>Total Money: <b id="oMoney">0</b><br>Total Profit: <b class="green" id="oProfit">0</b></div>
+</div><div class="card"><h3>Today's Sales</h3><div id="todayList"></div></div></div>
+<div id="tab-qty" class="hidden"><div class="card"><h3>Add Quantity</h3>
+<input id="qName" placeholder="Product e.g. Coca-Cola">
+<input id="qCost" type="number" placeholder="You bought for how much?">
+<input id="qSell" type="number" placeholder="You sell for how much?">
+<input id="qQty" type="number" value="1">
+<div id="qPreview" class="small"></div>
+<button class="blue" onclick="addQty()">ADD QUANTITY - CALCULATE PROFIT</button>
+</div><div class="card"><h3>All Quantities</h3><div id="allQty"></div></div></div>
+<div id="tab-cust" class="hidden"><div class="card"><h3>Customers</h3>
+<input id="cName" placeholder="Customer Name">
+<button onclick="addCust()">ADD CUSTOMER</button><div id="custList" style="margin-top:10px"></div></div></div>
+</div>
+<script>
+let user=JSON.parse(localStorage.getItem('zoro_user')||'null');
+let sales=JSON.parse(localStorage.getItem('zoro_sales2')||'[]');
+let custs=JSON.parse(localStorage.getItem('zoro_custs')||'[]');
+let logo=localStorage.getItem('zoro_logo')||'';
+let CUR=user?user.curr||'R':'R';
+if(logo){document.getElementById('logoImg').src=logo;document.getElementById('logoImg').style.display='block';document.getElementById('logoBtn').style.display='none';}
+function setLogo(e){let r=new FileReader();r.onload=()=>{localStorage.setItem('zoro_logo',r.result);location.reload()};r.readAsDataURL(e.target.files[0]);}
+function enterApp(){let n=document.getElementById('uName').value,b=document.getElementById('uBiz').value,ph=document.getElementById('uPhone').value,role=document.getElementById('uRole').value,curr=document.getElementById('uCurr').value;if(!n||!b){alert('Put Name and Business Name');return;}user={name:n,biz:b.trim().toLowerCase(),bizShow:b,phone:ph,role:role,curr:curr};localStorage.setItem('zoro_user',JSON.stringify(user));CUR=curr;start();}
+function changeCurr(v){CUR=v;user.curr=v;localStorage.setItem('zoro_user',JSON.stringify(user));render();}
+function start(){if(!user) return;CUR=user.curr||'R';document.getElementById('loginPage').classList.add('hidden');document.getElementById('appPage').classList.remove('hidden');document.getElementById('currChange').value=CUR;document.getElementById('bizNameTop').innerText=(user.bizShow||user.biz)+' - '+user.name+' - Currency: '+CUR;document.getElementById('welcomeBiz').innerText='Welcome, '+(user.bizShow||user.biz);if(user.role==='owner')document.getElementById('ownerBox').classList.remove('hidden');render();}
+function logout(){localStorage.removeItem('zoro_user');location.reload();}
+function showTab(t){['dash','qty','cust'].forEach(x=>document.getElementById('tab-'+x).classList.add('hidden'));document.getElementById('tab-'+t).classList.remove('hidden');}
+function addQty(){let name=document.getElementById('qName').value,cost=Number(document.getElementById('qCost').value),sell=Number(document.getElementById('qSell').value),qty=Number(document.getElementById('qQty').value)||1;if(!name||!cost||!sell){alert('Put product, bought, sell');return;}let profit=(sell-cost)*qty,money=sell*qty;sales.push({name,cost,sell,qty,profit,money,biz:user.biz,date:new Date().toLocaleDateString()});localStorage.setItem('zoro_sales2',JSON.stringify(sales));alert('Done! Profit '+CUR+profit+' | Money '+CUR+money);document.getElementById('qName').value='';document.getElementById('qCost').value='';document.getElementById('qSell').value='';render();showTab('dash');}
+function addCust(){let n=document.getElementById('cName').value;if(!n)return;custs.push({name:n,biz:user.biz});localStorage.setItem('zoro_custs',JSON.stringify(custs));document.getElementById('cName').value='';render();}
+function render(){let today=new Date().toLocaleDateString();let mine=sales.filter(s=>s.date===today);let m=mine.reduce((a,s)=>a+s.money,0),p=mine.reduce((a,s)=>a+s.profit,0);document.getElementById('mToday').innerText=CUR+m;document.getElementById('pToday').innerText=CUR+p;document.getElementById('soldToday').innerText=mine.length;document.getElementById('custCount').innerText=custs.length;document.getElementById('todayList').innerHTML=mine.map(s=>`<div><b>${s.name}</b> x${s.qty} - Bought ${CUR}${s.cost} - Sold ${CUR}${s.sell} - <b class="green">Profit ${CUR}${s.profit}</b> - Money ${CUR}${s.money}</div><hr>`).join('')||'No sales yet today';document.getElementById('allQty').innerHTML=sales.map(s=>`<div>${s.date} - <b>${s.name}</b> x${s.qty} - Profit ${CUR}${s.profit}</div><hr>`).join('')||'No quantities yet';document.getElementById('custList').innerHTML=custs.map(c=>`<div>👤 ${c.name}</div>`).join('')||'No customers yet';document.getElementById('oMoney').innerText=CUR+m;document.getElementById('oProfit').innerText=CUR+p;}
+document.getElementById('qCost').oninput=document.getElementById('qSell').oninput=document.getElementById('qQty').oninput=()=>{let c=Number(document.getElementById('qCost').value),s=Number(document.getElementById('qSell').value),q=Number(document.getElementById('qQty').value)||1;if(c&&s)document.getElementById('qPreview').innerText='Preview: Profit will be '+CUR+((s-c)*q)+' | Money '+CUR+(s*q);};
+if(user) start();
+</script></body></html>
